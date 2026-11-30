@@ -1,5 +1,5 @@
 #include "DistrhoPlugin.hpp"
-#include "FourbitParams.hpp"
+#include "SoundBoyParams.hpp"
 
 #include <cmath>
 #include <cstring>
@@ -13,10 +13,10 @@ static constexpr double kPlokSeconds = 0.035;
 static constexpr float  kPlokSemis   = 24.0f;
 static constexpr int    kMaxHeld     = 16;
 
-class FourbitPlugin : public Plugin
+class SoundBoyPlugin : public Plugin
 {
 public:
-    FourbitPlugin()
+    SoundBoyPlugin()
         : Plugin(kParamCount, kPresetCount, 0)
     {
         for (uint32_t i = 0; i < kParamCount; ++i)
@@ -26,12 +26,12 @@ public:
     }
 
 protected:
-    const char* getLabel() const override { return "Fourbit"; }
+    const char* getLabel() const override { return "SoundBoy"; }
     const char* getDescription() const override { return "Game Boy style chiptune synth with pulse, wave and noise modes."; }
     const char* getMaker() const override { return "doctor-utsugi"; }
-    const char* getHomePage() const override { return "https://github.com/doctor-utsugi/fourbit"; }
+    const char* getHomePage() const override { return "https://github.com/doctor-utsugi/soundboy"; }
     const char* getLicense() const override { return "MIT"; }
-    uint32_t getVersion() const override { return d_version(0, 1, 0); }
+    uint32_t getVersion() const override { return d_version(0, 2, 0); }
 
     void initParameter(uint32_t index, Parameter& parameter) override
     {
@@ -387,12 +387,12 @@ private:
     int fPulsateStep = 0;
     uint16_t fLfsr = 0x7FFF;
 
-    DISTRHO_DECLARE_NON_COPYABLE_WITH_LEAK_DETECTOR(FourbitPlugin)
+    DISTRHO_DECLARE_NON_COPYABLE_WITH_LEAK_DETECTOR(SoundBoyPlugin)
 };
 
 Plugin* createPlugin()
 {
-    return new FourbitPlugin();
+    return new SoundBoyPlugin();
 }
 
 END_NAMESPACE_DISTRHO

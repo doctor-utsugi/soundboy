@@ -2,12 +2,12 @@
 #define DISTRHO_PLUGIN_INFO_H_INCLUDED
 
 #define DISTRHO_PLUGIN_BRAND   "doctor-utsugi"
-#define DISTRHO_PLUGIN_NAME    "Fourbit"
-#define DISTRHO_PLUGIN_URI     "https://github.com/doctor-utsugi/fourbit"
-#define DISTRHO_PLUGIN_CLAP_ID "com.github.doctor-utsugi.fourbit"
+#define DISTRHO_PLUGIN_NAME    "SoundBoy"
+#define DISTRHO_PLUGIN_URI     "https://github.com/doctor-utsugi/soundboy"
+#define DISTRHO_PLUGIN_CLAP_ID "com.github.doctor-utsugi.soundboy"
 
 #define DISTRHO_PLUGIN_BRAND_ID  Dutg
-#define DISTRHO_PLUGIN_UNIQUE_ID Frbt
+#define DISTRHO_PLUGIN_UNIQUE_ID Sndb
 
 #define DISTRHO_PLUGIN_HAS_UI          1
 #define DISTRHO_PLUGIN_IS_RT_SAFE      1

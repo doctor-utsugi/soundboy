@@ -1,9 +1,9 @@
 #!/usr/bin/make -f
 
-NAME = Fourbit
+NAME = SoundBoy
 
-FILES_DSP = FourbitPlugin.cpp
-FILES_UI  = FourbitUI.cpp
+FILES_DSP = SoundBoyPlugin.cpp
+FILES_UI  = SoundBoyUI.cpp
 
 include ../../dpf/Makefile.plugins.mk
 

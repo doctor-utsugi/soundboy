@@ -5,7 +5,7 @@
 
 static constexpr int kWaveSteps = 32;
 
-enum FourbitParam : uint32_t {
+enum SoundBoyParam : uint32_t {
     kChannel = 0,
     kPulseWidth,
     kPulsate,
@@ -66,14 +66,14 @@ static const ParamSpec kParamSpecs[kParamCount] = {
     { "Volume",           "Volume",   "volume",      "",   0.0f,  1.0f,  0.7f,  kKindFloat, nullptr },
 };
 
-struct FourbitPreset {
+struct SoundBoyPreset {
     const char* name;
     float values[kParamCount];
 };
 
 // channel, width, pulsate, plok, signal, phase, vshift, shape, short, initamp, fade, length,
 // vibamt, vibspd, bend, chord1, chord2, octave, volume
-static const FourbitPreset kPresets[] = {
+static const SoundBoyPreset kPresets[] = {
     { "Synth: Square Lead",  { 0, 2, 0, 0, 0, 0.0f, 0.0f, 0.5f, 0, 15, 0, 0.0f, 0.15f, 6, 2, 0, 0,  0, 0.7f } },
     { "Synth: Thin Lead",    { 0, 0, 0, 0, 0, 0.0f, 0.0f, 0.5f, 0, 13, 0, 0.0f, 0.25f, 5, 2, 0, 0,  0, 0.7f } },
     { "Synth: Pulsating",    { 0, 1, 1, 0, 0, 0.0f, 0.0f, 0.5f, 0, 14, 0, 0.0f, 0.0f,  6, 2, 0, 0,  0, 0.7f } },

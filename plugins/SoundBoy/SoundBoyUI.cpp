@@ -1,5 +1,5 @@
 #include "DistrhoUI.hpp"
-#include "FourbitParams.hpp"
+#include "SoundBoyParams.hpp"
 
 #include <cstdio>
 
@@ -70,10 +70,10 @@ const Color kScreenFg (155, 188, 15);
 
 }
 
-class FourbitUI : public UI
+class SoundBoyUI : public UI
 {
 public:
-    FourbitUI()
+    SoundBoyUI()
         : UI(DISTRHO_UI_DEFAULT_WIDTH, DISTRHO_UI_DEFAULT_HEIGHT)
     {
         for (uint32_t i = 0; i < kParamCount; ++i)
@@ -293,7 +293,7 @@ private:
         fontSize(26.0f);
         textAlign(ALIGN_LEFT | ALIGN_MIDDLE);
         fillColor(kAccent);
-        text(20, 27, "FOURBIT", nullptr);
+        text(20, 27, "SOUNDBOY", nullptr);
 
         fontSize(11.0f);
         fillColor(kDim);
@@ -521,12 +521,12 @@ private:
     float fDragStartY = 0.0f;
     float fDragStartNorm = 0.0f;
 
-    DISTRHO_DECLARE_NON_COPYABLE_WITH_LEAK_DETECTOR(FourbitUI)
+    DISTRHO_DECLARE_NON_COPYABLE_WITH_LEAK_DETECTOR(SoundBoyUI)
 };
 
 UI* createUI()
 {
-    return new FourbitUI();
+    return new SoundBoyUI();
 }
 
 END_NAMESPACE_DISTRHO
