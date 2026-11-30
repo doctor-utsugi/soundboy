@@ -28,10 +28,11 @@ enum SoundBoyParam : uint32_t {
     kPhaseResync,
     kPhaseMod,
     kPlaying,
+    kPadHeld,
     kParamCount
 };
 
-enum ParamKind : uint8_t { kKindFloat, kKindInt, kKindBool, kKindEnum, kKindOutput };
+enum ParamKind : uint8_t { kKindFloat, kKindInt, kKindBool, kKindEnum, kKindOutput, kKindHidden };
 
 struct ParamSpec {
     const char* name;
@@ -70,6 +71,7 @@ static const ParamSpec kParamSpecs[kParamCount] = {
     { "Phase Resync",     "Resync",   "phase_resync","",   0.0f,  1.0f,  0.0f,  kKindBool,  nullptr },
     { "Phase Modulation", "Phase Mod","phase_mod",   "",   0.0f,  1.0f,  0.0f,  kKindBool,  nullptr },
     { "Playing",          "Playing",  "playing",     "",   0.0f,  1.0f,  0.0f,  kKindOutput, nullptr },
+    { "Pad Held",         "Pad",      "pad_held",    "",   0.0f,  1.0f,  0.0f,  kKindHidden, nullptr },
 };
 
 struct SoundBoyPreset {

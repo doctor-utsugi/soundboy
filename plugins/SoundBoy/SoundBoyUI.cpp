@@ -164,7 +164,7 @@ protected:
         if (index >= kPresetCount)
             return;
         for (uint32_t i = 0; i < kParamCount; ++i)
-            if (i != kPlaying)
+            if (i != kPlaying && i != kPadHeld)
                 fValues[i] = kPresets[index].values[i];
         repaint();
     }
@@ -257,6 +257,7 @@ protected:
             editParameter(kVibratoSpeed, true);
             editParameter(kVibratoAmount, true);
             setPad(*c, mx, my);
+            setValue(kPadHeld, 1.0f);
             return true;
 
         case kMenu:
@@ -409,6 +410,7 @@ private:
 
         if (c->type == kPad)
         {
+            setValue(kPadHeld, 0.0f);
             editParameter(kVibratoSpeed, false);
             editParameter(kVibratoAmount, false);
         }

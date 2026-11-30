@@ -10,7 +10,7 @@ SoundBoy is one monophonic instrument with three channel modes:
 - Wave: a 32-step, 4-bit wave built from a saw, square, triangle or sine. Phase squeezes the cycle, Phase Resync restarts the cycle in the squeezed space instead of holding, Phase Modulation sweeps the phase slowly, and V Shift offsets the levels in 16 steps with wrap-around, in the manner of LSDJ.
 - Noise: a Game Boy LFSR. Shape sets the noise clock relative to the note, and Short Noise Mode switches to the 7-bit LFSR for pitched noise.
 
-All three modes share a Game Boy volume envelope (initial amp 0 to 15, fade out pace, note length), pitch bend, vibrato on an XY pad, a two-note chord arpeggiator and an octave switch. Eighteen presets are included.
+All three modes share a Game Boy volume envelope (initial amp 0 to 15, fade out pace, note length), pitch bend, vibrato on an XY pad (holding the pad replays the last note every 0.1 s), a two-note chord arpeggiator and an octave switch. Eighteen presets are included.
 
 ## Look
 

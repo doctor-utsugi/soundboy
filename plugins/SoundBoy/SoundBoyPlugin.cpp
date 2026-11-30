@@ -10,6 +10,7 @@ static constexpr double kEnvTickHz   = 64.0;
 static constexpr double kArpTickHz   = 60.0;
 static constexpr double kPulsateHz   = 16.0;
 static constexpr double kPhaseModHz  = 1.5;
+static constexpr double kPadRetriggerSeconds = 0.1;
 static constexpr double kPlokSeconds = 0.035;
 static constexpr float  kPlokSemis   = 24.0f;
 static constexpr int    kMaxHeld     = 16;
@@ -32,12 +33,17 @@ protected:
     const char* getMaker() const override { return "doctor-utsugi"; }
     const char* getHomePage() const override { return "https://github.com/doctor-utsugi/soundboy"; }
     const char* getLicense() const override { return "MIT"; }
-    uint32_t getVersion() const override { return d_version(0, 3, 0); }
+    uint32_t getVersion() const override { return d_version(0, 4, 0); }
 
     void initParameter(uint32_t index, Parameter& parameter) override
     {
         const ParamSpec& spec = kParamSpecs[index];
-        parameter.hints = spec.kind == kKindOutput ? kParameterIsOutput : kParameterIsAutomatable;
+        switch (spec.kind)
+        {
+        case kKindOutput: parameter.hints = kParameterIsOutput; break;
+        case kKindHidden: parameter.hints = kParameterIsHidden | kParameterIsBoolean | kParameterIsInteger; break;
+        default:          parameter.hints = kParameterIsAutomatable; break;
+        }
         parameter.name = spec.name;
         parameter.shortName = spec.shortName;
         parameter.symbol = spec.symbol;
@@ -122,11 +128,14 @@ protected:
         float* const outL = outputs[0];
         float* const outR = outputs[1];
         uint32_t eventIndex = 0;
+        const uint32_t padPeriod = static_cast<uint32_t>(fSampleRate * kPadRetriggerSeconds);
 
         for (uint32_t frame = 0; frame < frames; ++frame)
         {
             while (eventIndex < midiEventCount && midiEvents[eventIndex].frame <= frame)
                 handleMidi(midiEvents[eventIndex++]);
+
+            updatePad(padPeriod);
 
             const float sample = renderSample();
             outL[frame] = sample;
@@ -174,6 +183,24 @@ private:
         default:
             break;
         }
+    }
+
+    void updatePad(uint32_t period)
+    {
+        const bool held = fParams[kPadHeld] > 0.5f;
+        if (held)
+        {
+            if (!fPadHeld || ++fPadCounter >= period)
+            {
+                fPadCounter = 0;
+                startNote(fHeldCount > 0 ? fHeld[fHeldCount - 1] : fNote);
+            }
+        }
+        else if (fPadHeld && fHeldCount == 0)
+        {
+            fGate = false;
+        }
+        fPadHeld = held;
     }
 
     void noteOn(uint8_t note)
@@ -403,6 +430,8 @@ private:
     int fArpStep = 0;
     int fPulsateStep = 0;
     uint16_t fLfsr = 0x7FFF;
+    bool fPadHeld = false;
+    uint32_t fPadCounter = 0;
 
     DISTRHO_DECLARE_NON_COPYABLE_WITH_LEAK_DETECTOR(SoundBoyPlugin)
 };
