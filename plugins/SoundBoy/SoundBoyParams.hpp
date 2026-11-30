@@ -25,10 +25,13 @@ enum SoundBoyParam : uint32_t {
     kChord2,
     kOctave,
     kVolume,
+    kPhaseResync,
+    kPhaseMod,
+    kPlaying,
     kParamCount
 };
 
-enum ParamKind : uint8_t { kKindFloat, kKindInt, kKindBool, kKindEnum };
+enum ParamKind : uint8_t { kKindFloat, kKindInt, kKindBool, kKindEnum, kKindOutput };
 
 struct ParamSpec {
     const char* name;
@@ -51,7 +54,7 @@ static const ParamSpec kParamSpecs[kParamCount] = {
     { "Plok",             "Plok",     "plok",        "",   0.0f,  1.0f,  0.0f,  kKindBool,  nullptr },
     { "Signal",           "Signal",   "signal",      "",   0.0f,  3.0f,  0.0f,  kKindEnum,  kSignalLabels },
     { "Phase",            "Phase",    "phase",       "",   0.0f,  1.0f,  0.0f,  kKindFloat, nullptr },
-    { "V Shift",          "V Shift",  "vshift",      "",   0.0f,  1.0f,  0.0f,  kKindFloat, nullptr },
+    { "V Shift",          "V Shift",  "vshift",      "",   0.0f, 15.0f,  0.0f,  kKindInt,   nullptr },
     { "Shape",            "Shape",    "shape",       "",   0.0f,  1.0f,  0.5f,  kKindFloat, nullptr },
     { "Short Noise Mode", "Short",    "short_noise", "",   0.0f,  1.0f,  0.0f,  kKindBool,  nullptr },
     { "Initial Amp",      "Init Amp", "init_amp",    "",   0.0f, 15.0f, 15.0f,  kKindInt,   nullptr },
@@ -64,6 +67,9 @@ static const ParamSpec kParamSpecs[kParamCount] = {
     { "Chord Note 2",     "Chord 2",  "chord2",      "st", 0.0f, 12.0f,  0.0f,  kKindInt,   nullptr },
     { "Octave",           "Octave",   "octave",      "",  -2.0f,  2.0f,  0.0f,  kKindInt,   nullptr },
     { "Volume",           "Volume",   "volume",      "",   0.0f,  1.0f,  0.7f,  kKindFloat, nullptr },
+    { "Phase Resync",     "Resync",   "phase_resync","",   0.0f,  1.0f,  0.0f,  kKindBool,  nullptr },
+    { "Phase Modulation", "Phase Mod","phase_mod",   "",   0.0f,  1.0f,  0.0f,  kKindBool,  nullptr },
+    { "Playing",          "Playing",  "playing",     "",   0.0f,  1.0f,  0.0f,  kKindOutput, nullptr },
 };
 
 struct SoundBoyPreset {
@@ -72,7 +78,7 @@ struct SoundBoyPreset {
 };
 
 // channel, width, pulsate, plok, signal, phase, vshift, shape, short, initamp, fade, length,
-// vibamt, vibspd, bend, chord1, chord2, octave, volume
+// vibamt, vibspd, bend, chord1, chord2, octave, volume, resync, phasemod
 static const SoundBoyPreset kPresets[] = {
     { "Synth: Square Lead",  { 0, 2, 0, 0, 0, 0.0f, 0.0f, 0.5f, 0, 15, 0, 0.0f, 0.15f, 6, 2, 0, 0,  0, 0.7f } },
     { "Synth: Thin Lead",    { 0, 0, 0, 0, 0, 0.0f, 0.0f, 0.5f, 0, 13, 0, 0.0f, 0.25f, 5, 2, 0, 0,  0, 0.7f } },
@@ -82,7 +88,9 @@ static const SoundBoyPreset kPresets[] = {
     { "Synth: Wave Saw",     { 1, 2, 0, 0, 0, 0.0f, 0.0f, 0.5f, 0, 15, 0, 0.0f, 0.1f,  6, 2, 0, 0,  0, 0.7f } },
     { "Synth: Wave Squeeze", { 1, 2, 0, 0, 3, 0.6f, 0.0f, 0.5f, 0, 15, 0, 0.0f, 0.1f,  6, 2, 0, 0,  0, 0.7f } },
     { "Bass: Wave Triangle", { 1, 2, 0, 0, 2, 0.0f, 0.0f, 0.5f, 0, 15, 0, 0.0f, 0.0f,  6, 2, 0, 0, -1, 0.8f } },
-    { "Bass: Shifted Saw",   { 1, 2, 0, 0, 0, 0.2f, 0.4f, 0.5f, 0, 15, 0, 0.0f, 0.0f,  6, 2, 0, 0, -1, 0.8f } },
+    { "Bass: Shifted Saw",   { 1, 2, 0, 0, 0, 0.2f, 6,    0.5f, 0, 15, 0, 0.0f, 0.0f,  6, 2, 0, 0, -1, 0.8f } },
+    { "Synth: Wave Resync",  { 1, 2, 0, 0, 0, 0.5f, 0,    0.5f, 0, 15, 0, 0.0f, 0.1f,  6, 2, 0, 0,  0, 0.7f, 1, 0 } },
+    { "Synth: Wave Sweep",   { 1, 2, 0, 0, 1, 0.7f, 0,    0.5f, 0, 15, 0, 0.0f, 0.0f,  6, 2, 0, 0,  0, 0.7f, 0, 1 } },
     { "Bass: Pulse Pluck",   { 0, 0, 0, 0, 0, 0.0f, 0.0f, 0.5f, 0, 15, 2, 0.0f, 0.0f,  6, 2, 0, 0, -1, 0.8f } },
     { "Drum: Plok Kick",     { 0, 2, 0, 1, 0, 0.0f, 0.0f, 0.5f, 0, 15, 1, 0.0f, 0.0f,  6, 2, 0, 0, -1, 0.8f } },
     { "Drum: Snare",         { 2, 2, 0, 0, 0, 0.0f, 0.0f, 0.7f, 0, 15, 1, 0.0f, 0.0f,  6, 2, 0, 0,  0, 0.7f } },
@@ -94,17 +102,18 @@ static const SoundBoyPreset kPresets[] = {
 
 static constexpr uint32_t kPresetCount = sizeof(kPresets) / sizeof(kPresets[0]);
 
-// Phase squeezes the cycle into the start of the table and holds the last value; V Shift adds an
-// offset to the 4-bit levels with wrap-around, as LSDJ's synth does.
-static inline void buildWaveTable(int signal, float phase, float vshift, float out[kWaveSteps])
+// Phase squeezes the cycle into the start of the table; the rest holds the last value, or with
+// resync the cycle restarts there. V Shift adds an offset to the 4-bit levels with wrap-around.
+static inline void buildWaveTable(int signal, float phase, int vshift, bool resync, float out[kWaveSteps])
 {
     const float squeeze = 1.0f - 0.9f * phase;
-    const int shift = static_cast<int>(vshift * 16.0f);
 
     for (int i = 0; i < kWaveSteps; ++i)
     {
         float x = (static_cast<float>(i) / kWaveSteps) / squeeze;
-        if (x > 1.0f)
+        if (resync)
+            x -= std::floor(x);
+        else if (x > 1.0f)
             x = 1.0f;
 
         float v;
@@ -117,7 +126,7 @@ static inline void buildWaveTable(int signal, float phase, float vshift, float o
         }
 
         int level = static_cast<int>(v * 15.0f + 0.5f);
-        level = (level + shift) % 16;
+        level = (level + vshift) % 16;
         out[i] = static_cast<float>(level);
     }
 }

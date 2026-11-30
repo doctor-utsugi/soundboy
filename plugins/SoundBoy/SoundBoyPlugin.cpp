@@ -9,6 +9,7 @@ START_NAMESPACE_DISTRHO
 static constexpr double kEnvTickHz   = 64.0;
 static constexpr double kArpTickHz   = 60.0;
 static constexpr double kPulsateHz   = 16.0;
+static constexpr double kPhaseModHz  = 1.5;
 static constexpr double kPlokSeconds = 0.035;
 static constexpr float  kPlokSemis   = 24.0f;
 static constexpr int    kMaxHeld     = 16;
@@ -21,7 +22,7 @@ public:
     {
         for (uint32_t i = 0; i < kParamCount; ++i)
             fParams[i] = kParamSpecs[i].def;
-        rebuildWaveTable();
+        rebuildWaveTable(fParams[kPhase]);
         sampleRateChanged(getSampleRate());
     }
 
@@ -31,12 +32,12 @@ protected:
     const char* getMaker() const override { return "doctor-utsugi"; }
     const char* getHomePage() const override { return "https://github.com/doctor-utsugi/soundboy"; }
     const char* getLicense() const override { return "MIT"; }
-    uint32_t getVersion() const override { return d_version(0, 2, 0); }
+    uint32_t getVersion() const override { return d_version(0, 3, 0); }
 
     void initParameter(uint32_t index, Parameter& parameter) override
     {
         const ParamSpec& spec = kParamSpecs[index];
-        parameter.hints = kParameterIsAutomatable;
+        parameter.hints = spec.kind == kKindOutput ? kParameterIsOutput : kParameterIsAutomatable;
         parameter.name = spec.name;
         parameter.shortName = spec.shortName;
         parameter.symbol = spec.symbol;
@@ -83,7 +84,7 @@ protected:
             return;
         for (uint32_t i = 0; i < kParamCount; ++i)
             fParams[i] = kPresets[index].values[i];
-        rebuildWaveTable();
+        rebuildWaveTable(fParams[kPhase]);
     }
 
     float getParameterValue(uint32_t index) const override
@@ -93,9 +94,11 @@ protected:
 
     void setParameterValue(uint32_t index, float value) override
     {
+        if (index == kPlaying)
+            return;
         fParams[index] = value;
-        if (index == kSignal || index == kPhase || index == kVShift)
-            rebuildWaveTable();
+        if (index == kSignal || index == kPhase || index == kVShift || index == kPhaseResync || index == kPhaseMod)
+            rebuildWaveTable(fParams[kPhase]);
     }
 
     void sampleRateChanged(double newSampleRate) override
@@ -132,6 +135,8 @@ protected:
 
         while (eventIndex < midiEventCount)
             handleMidi(midiEvents[eventIndex++]);
+
+        fParams[kPlaying] = (fGate && fLevel > 0) ? 1.0f : 0.0f;
     }
 
 private:
@@ -211,7 +216,10 @@ private:
         fArpStep = 0;
         fPulsateStep = 0;
         fVibPhase = 0.0;
+        fModPhase = 0.0;
         fLfsr = 0x7FFF;
+        if (fParams[kPhaseMod] > 0.5f)
+            rebuildWaveTable(0.0f);
     }
 
     float renderSample()
@@ -260,6 +268,13 @@ private:
                 fEnvCounter = 0;
                 if (fLevel > 0)
                     --fLevel;
+            }
+            if (fParams[kPhaseMod] > 0.5f && static_cast<int>(fParams[kChannel]) == 1)
+            {
+                fModPhase += kPhaseModHz / kEnvTickHz;
+                fModPhase -= std::floor(fModPhase);
+                const float sweep = 0.5f - 0.5f * static_cast<float>(std::cos(2.0 * M_PI * fModPhase));
+                rebuildWaveTable(fParams[kPhase] * sweep);
             }
         }
 
@@ -347,9 +362,10 @@ private:
         return (fLfsr & 1) ? -1.0f : 1.0f;
     }
 
-    void rebuildWaveTable()
+    void rebuildWaveTable(float phase)
     {
-        buildWaveTable(static_cast<int>(fParams[kSignal]), fParams[kPhase], fParams[kVShift], fWaveTable);
+        buildWaveTable(static_cast<int>(fParams[kSignal]), phase, static_cast<int>(fParams[kVShift]),
+                       fParams[kPhaseResync] > 0.5f, fWaveTable);
     }
 
     float dcBlock(float in)
@@ -382,6 +398,7 @@ private:
     double fVibPhase = 0.0;
     double fPhase = 0.0;
     double fNoiseClock = 0.0;
+    double fModPhase = 0.0;
     int fEnvCounter = 0;
     int fArpStep = 0;
     int fPulsateStep = 0;
